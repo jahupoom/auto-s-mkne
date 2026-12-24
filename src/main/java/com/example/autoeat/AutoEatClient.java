@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
@@ -25,7 +26,7 @@ public final class AutoEatClient implements ClientModInitializer {
     }
 
     private void onClientTick(Minecraft client) {
-        if (client.screen instanceof DeathScreen) {
+        if (client.gui.screen() instanceof DeathScreen) {
             stop(client);
             if (!respawnRequested && ++deathScreenTicks >= RESPAWN_DELAY_TICKS
                     && client.player != null) {
@@ -43,7 +44,7 @@ public final class AutoEatClient implements ClientModInitializer {
             return;
         }
 
-        if (client.screen != null) {
+        if (client.gui.screen() != null) {
             stop(client);
             return;
         }
@@ -52,7 +53,7 @@ public final class AutoEatClient implements ClientModInitializer {
 
         if (eatingSession) {
             // If the player manually changes slots, stop without overriding that choice.
-            if (inventory.selected != foodSlot) {
+            if (inventory.getSelectedSlot() != foodSlot) {
                 stop(client);
                 return;
             }
@@ -84,9 +85,9 @@ public final class AutoEatClient implements ClientModInitializer {
             return;
         }
 
-        previousSlot = inventory.selected;
+        previousSlot = inventory.getSelectedSlot();
         foodSlot = foundFoodSlot;
-        inventory.selected = foodSlot;
+        inventory.setSelectedSlot(foodSlot);
 
         eatingSession = true;
         ticksWithoutUsingItem = 0;
@@ -97,7 +98,7 @@ public final class AutoEatClient implements ClientModInitializer {
         // Only searches the hotbar (slots 0-8).
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = inventory.getItem(slot);
-            if (!stack.isEmpty() && stack.isEdible()) {
+            if (!stack.isEmpty() && stack.has(DataComponents.FOOD)) {
                 return slot;
             }
         }
@@ -111,8 +112,8 @@ public final class AutoEatClient implements ClientModInitializer {
             Inventory inventory = client.player.getInventory();
 
             // Restore the old slot only if the player has not selected another slot.
-            if (inventory.selected == foodSlot && previousSlot >= 0) {
-                inventory.selected = previousSlot;
+            if (inventory.getSelectedSlot() == foodSlot && previousSlot >= 0) {
+                inventory.setSelectedSlot(previousSlot);
             }
         }
 
