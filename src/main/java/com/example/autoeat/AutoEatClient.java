@@ -3,17 +3,21 @@ package com.example.autoeat;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 public final class AutoEatClient implements ClientModInitializer {
     // Start eating when hunger is at or below this value.
     private static final int HUNGER_THRESHOLD = 17;
+    private static final int RESPAWN_DELAY_TICKS = 20;
 
     private boolean eatingSession = false;
     private int previousSlot = -1;
     private int foodSlot = -1;
     private int ticksWithoutUsingItem = 0;
+    private int deathScreenTicks = 0;
+    private boolean respawnRequested = false;
 
     @Override
     public void onInitializeClient() {
@@ -21,6 +25,19 @@ public final class AutoEatClient implements ClientModInitializer {
     }
 
     private void onClientTick(Minecraft client) {
+        if (client.screen instanceof DeathScreen) {
+            stop(client);
+            if (!respawnRequested && ++deathScreenTicks >= RESPAWN_DELAY_TICKS
+                    && client.player != null) {
+                client.player.respawn();
+                respawnRequested = true;
+            }
+            return;
+        }
+
+        deathScreenTicks = 0;
+        respawnRequested = false;
+
         if (client.player == null || client.level == null) {
             stop(client);
             return;

@@ -1,6 +1,6 @@
 # AutoEat
 
-A small client-side Fabric mod for Minecraft Java 26.3.
+A small client-side Fabric mod for Minecraft Java 26.3 that automatically eats and respawns.
 
 ## Features
 - Starts eating when hunger is 17 or lower.
@@ -8,6 +8,7 @@ A small client-side Fabric mod for Minecraft Java 26.3.
 - Selects the food and holds the use action while eating.
 - Restores the previous hotbar slot afterwards.
 - Stops if you open a screen or manually change hotbar slots.
+- Automatically requests respawn after the death screen has been open for 1 second.
 
 ## Requirements
 - Minecraft Java Edition 26.3
@@ -30,8 +31,5 @@ build/libs/autoeat-1.0.0.jar
 
 Put that JAR into your Minecraft `mods` folder. Install Fabric API for 26.3 as well.
 
-## GitHub
-Create a new GitHub repository named `AutoEat`, then upload the contents of this folder.
-
 ## Notes
-This is a first implementation and has not been compiled or tested in a live Minecraft 26.3 client in this environment. If the Minecraft/Fabric APIs change or Gradle reports an error, share the complete error output so the project can be adjusted.
+Auto-respawn works where the server allows the player to respawn. The project must be built with the configured Minecraft and Fabric versions.
