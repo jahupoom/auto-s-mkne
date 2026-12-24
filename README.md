@@ -16,7 +16,7 @@ A small client-side Fabric mod for Minecraft Java 26.3.
 - Java JDK 25 for building
 
 ## Build
-Install Gradle 9.6 or newer and run:
+Install Gradle 9.9.4 or newer and run:
 
 ```bash
 gradle build
