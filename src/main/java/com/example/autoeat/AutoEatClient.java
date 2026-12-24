@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
@@ -31,6 +32,7 @@ public final class AutoEatClient implements ClientModInitializer {
             if (!respawnRequested && ++deathScreenTicks >= RESPAWN_DELAY_TICKS
                     && client.player != null) {
                 client.player.respawn();
+                client.gui.setScreen(null);
                 respawnRequested = true;
             }
             return;
@@ -39,7 +41,7 @@ public final class AutoEatClient implements ClientModInitializer {
         deathScreenTicks = 0;
         respawnRequested = false;
 
-        if (client.player == null || client.level == null) {
+        if (client.player == null || client.level == null || client.gameMode == null) {
             stop(client);
             return;
         }
@@ -92,6 +94,7 @@ public final class AutoEatClient implements ClientModInitializer {
         eatingSession = true;
         ticksWithoutUsingItem = 0;
         client.options.keyUse.setDown(true);
+        client.gameMode.useItem(client.player, InteractionHand.MAIN_HAND);
     }
 
     private int findFoodSlot(Inventory inventory) {
