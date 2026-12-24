@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "autoeat",
+  "version": "${version}",
+  "name": "AutoEat",
+  "description": "Automatically eats food from your hotbar when hunger is low.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.example.autoeat.AutoEatClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,107 @@
+package com.example.autoeat;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+public final class AutoEatClient implements ClientModInitializer {
+    // Start eating when hunger is at or below this value.
+    private static final int HUNGER_THRESHOLD = 17;
+
+    private boolean eatingSession = false;
+    private int previousSlot = -1;
+    private int foodSlot = -1;
+    private int ticksWithoutUsingItem = 0;
+
+    @Override
+    public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
+    }
+
+    private void onClientTick(Minecraft client) {
+        if (client.player == null || client.level == null) {
+            stop(client);
+            return;
+        }
+
+        if (client.screen != null) {
+            stop(client);
+            return;
+        }
+
+        Inventory inventory = client.player.getInventory();
+
+        if (eatingSession) {
+            // If the player manually changes slots, stop without overriding that choice.
+            if (inventory.selected != foodSlot) {
+                stop(client);
+                return;
+            }
+
+            if (client.player.isUsingItem()) {
+                ticksWithoutUsingItem = 0;
+                client.options.keyUse.setDown(true);
+                return;
+            }
+
+            // Give the game a couple of ticks to begin or finish the eating action.
+            if (client.player.getFoodData().getFoodLevel() > HUNGER_THRESHOLD
+                    || ++ticksWithoutUsingItem > 2) {
+                stop(client);
+                return;
+            }
+
+            client.options.keyUse.setDown(true);
+            return;
+        }
+
+        if (client.player.isUsingItem()
+                || client.player.getFoodData().getFoodLevel() > HUNGER_THRESHOLD) {
+            return;
+        }
+
+        int foundFoodSlot = findFoodSlot(inventory);
+        if (foundFoodSlot == -1) {
+            return;
+        }
+
+        previousSlot = inventory.selected;
+        foodSlot = foundFoodSlot;
+        inventory.selected = foodSlot;
+
+        eatingSession = true;
+        ticksWithoutUsingItem = 0;
+        client.options.keyUse.setDown(true);
+    }
+
+    private int findFoodSlot(Inventory inventory) {
+        // Only searches the hotbar (slots 0-8).
+        for (int slot = 0; slot < 9; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.isEmpty() && stack.isEdible()) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
+    private void stop(Minecraft client) {
+        client.options.keyUse.setDown(false);
+
+        if (client.player != null && eatingSession) {
+            Inventory inventory = client.player.getInventory();
+
+            // Restore the old slot only if the player has not selected another slot.
+            if (inventory.selected == foodSlot && previousSlot >= 0) {
+                inventory.selected = previousSlot;
+            }
+        }
+
+        eatingSession = false;
+        previousSlot = -1;
+        foodSlot = -1;
+        ticksWithoutUsingItem = 0;
+    }
+}
